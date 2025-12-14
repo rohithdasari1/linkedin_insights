@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LinkedIn Insights Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+        }
+
+        .chat-container {
+            width: 100vw;
+            height: 100vh;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            padding: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            background: #0a66c2;
+            color: white;
+        }
+
+        .chat-box {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            background: #f3f4f6;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message {
+            margin-bottom: 12px;
+            max-width: 75%;
+            padding: 12px;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            font-size: 14px;
+            line-height: 1.5;
+
+            /* 🔴 IMPORTANT FIX */
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .user {
+            background: #dbeafe;
+            align-self: flex-end;
+        }
+
+        .ai {
+            background: #e5e7eb;
+            align-self: flex-start;
+        }
+
+        .loading {
+            font-style: italic;
+            opacity: 0.7;
+        }
+
+        .input-area {
+            display: flex;
+            padding: 12px;
+            border-top: 1px solid #ddd;
+            background: white;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .input-area button {
+            margin-left: 10px;
+            padding: 12px 18px;
+            font-size: 14px;
+            background: #0a66c2;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .input-area button:hover {
+            background: #004182;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chat-container">
+    <div class="header">LinkedIn Insights Assistant</div>
+
+    <div id="chat" class="chat-box"></div>
+
+    <div class="input-area">
+        <input id="input" placeholder="Type here..." />
+        <button onclick="send()">Send</button>
+    </div>
+</div>
+
+<script>
+
+
+async function send() {
+    const inputBox = document.getElementById("input");
+    const message = inputBox.value.trim();
+    if (!message) return;
+
+    const chat = document.getElementById("chat");
+
+    const userMsg = document.createElement("div");
+    userMsg.className = "message user";
+    userMsg.innerText = message;
+    chat.appendChild(userMsg);
+
+    inputBox.value = "";
+    chat.scrollTop = chat.scrollHeight;
+
+    const loadingMsg = document.createElement("div");
+    loadingMsg.className = "message ai loading";
+    loadingMsg.innerText = "Processing, please wait...";
+    chat.appendChild(loadingMsg);
+    chat.scrollTop = chat.scrollHeight;
+
+    try {
+        const res = await fetch("http://127.0.0.1:8000/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message })
+        });
+
+        const data = await res.json();
+
+        chat.removeChild(loadingMsg);
+
+        const aiMsg = document.createElement("div");
+        aiMsg.className = "message ai";
+        aiMsg.innerText = data.reply;
+        chat.appendChild(aiMsg);
+
+        chat.scrollTop = chat.scrollHeight;
+    } catch (err) {
+        loadingMsg.innerText = "Error communicating with server.";
+    }
+}
+
+document.getElementById("input").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        send();
+    }
+});
+</script>
+
+</body>
+</html>
